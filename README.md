@@ -3,7 +3,7 @@
 ## Description
 
 This project is related to the paper "A Proof-Based Approach for ASTD Correctness" submitted in iFS 2027.
-This project contains a Rodin plugin as a .jar file, the Java code of the plugin in the directory "source_plugin" and examples to test the plugin in "Examples".
+This project contains a Rodin plugin as a .jar file, the Java code of the plugin in the directory "source_plugin", examples to test the plugin in "Examples", and the file "All_operators.pdf" which contains details of the approach.
 
 ## Installation
 
