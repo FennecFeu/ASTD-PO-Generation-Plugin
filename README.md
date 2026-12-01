@@ -1,8 +1,8 @@
-# ASTD-PO-Generation-Plugin-Sync
+# ASTD-PO-Generation-Plugin-Flow
 
 ## Description
 
-This project is related to the paper "Towards Formal Verification of ASTD Specifications: An Illustration Through a Case Study" submitted in ENASE 2027.
+This project is related to the paper "A Proof-Based Approach for ASTD Correctness" submitted in iFS 2027.
 This project contains a Rodin plugin as a .jar file, the Java code of the plugin in the directory "source_plugin", examples to test the plugin in "Examples", and the file "All_operators.pdf" which contains details of the approach.
 
 ## Installation
