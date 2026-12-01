@@ -2439,6 +2439,13 @@ public class Automaton extends ASTD {
     }
 
     @Override
+	public Triplet ActInitStartTriplet() {
+		Triplet result = new Triplet(this.getGacInit(), false, new HashSet<ASTD>());
+		result.conc(this.statesToASTDs.get(initialState).ActInitEndTriplet());
+		return result;
+	}
+
+    @Override
 	public Triplet ActInitEndTriplet() {
 		HashSet<ASTD> a = new HashSet<ASTD>();
 		a.add(this);

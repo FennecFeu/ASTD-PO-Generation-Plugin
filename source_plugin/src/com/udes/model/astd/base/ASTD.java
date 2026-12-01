@@ -2062,7 +2062,6 @@ public abstract class  ASTD implements IASTD {
     public ArrayList<Action> getAstdInitialisation() {
     	ArrayList<Action> ActInit = new ArrayList<Action>();
     	for(Variable x : attributes) {
-    		System.out.println(x.getInit());
     		Action init = new Action(x.getName() + " := " + x.getInit().toString());
     		ActInit.add(init);
     	}
@@ -2142,6 +2141,10 @@ public abstract class  ASTD implements IASTD {
 		return false;
 	}
 
+	public Triplet ActInitStartTriplet() {
+		return new Triplet(new GuardActionCoupleSeq(), false, new HashSet<ASTD>());
+	}
+	
 	public Triplet ActInitEndTriplet() {
 		HashSet<ASTD> a = new HashSet<ASTD>();
 		a.add(this);

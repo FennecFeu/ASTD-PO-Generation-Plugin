@@ -544,6 +544,14 @@ public class PersistentGuard extends UnaryASTD {
     public boolean isFinalIn(HashSet<ASTD> actualState) {
     	return this.getBody().isFinalIn(actualState);
     }
+    
+
+    @Override
+	public Triplet ActInitStartTriplet() {
+		Triplet result = new Triplet(this.getGacInit(), false, new HashSet<ASTD>());
+		result.conc(this.getBody().ActInitEndTriplet());
+		return result;
+	}
 
     @Override
 	public Triplet ActInitEndTriplet() {

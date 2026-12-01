@@ -909,6 +909,16 @@ public class Flow extends BinaryASTD {
     	return this.getLeft().isFinalIn(actualState) && this.getRight().isFinalIn(actualState);
     }
 
+	@Override
+	public Triplet ActInitStartTriplet() {
+		Triplet result = new Triplet(this.getGacInit(), false, new HashSet<ASTD>());
+		Triplet left = this.getLeft().ActInitEndTriplet();
+		left.conc(this.getRight().ActInitEndTriplet());
+		result.conc(left);
+		return result;
+	}
+    
+	@Override
 	public Triplet ActInitEndTriplet() {
 		HashSet<ASTD> a = new HashSet<ASTD>();
 		a.add(this);

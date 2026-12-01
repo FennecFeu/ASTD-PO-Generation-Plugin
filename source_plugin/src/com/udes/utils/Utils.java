@@ -575,7 +575,6 @@ public class Utils {
     
     public static Start generateTreeFromInv(String inv) throws BCompoundException {
     	BParser b = new BParser();
-    	System.out.println(inv);
         return b.parsePredicate(inv);
     }
     
@@ -638,7 +637,6 @@ public class Utils {
     public static String substituteGuard(ArrayList<Action> act, String guard) {
 		try {
 			String po = new String();
-			System.out.println("guard vaut : " + guard);
 			if (!guard.equals(null) && !guard.equals("") && !guard.equals("btrue")) {
 	    		String newInv = "";
 	    		if (guard.equals("bfalse")) {

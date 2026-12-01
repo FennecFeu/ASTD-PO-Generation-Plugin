@@ -3,6 +3,8 @@ package com.udes.model.astd.types;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 
 import com.udes.model.astd.base.ASTD;
@@ -12,6 +14,9 @@ import com.udes.model.astd.items.Constant;
 import com.udes.model.astd.items.Event;
 import com.udes.model.astd.items.Variable;
 import com.udes.model.astd.tojson.ToJson;
+import com.udes.model.construct.GuardActionCoupleSeq;
+import com.udes.model.construct.SetTriplet;
+import com.udes.model.construct.Triplet;
 import com.udes.model.il.conditions.AndCondition;
 import com.udes.model.il.conditions.CallCondition;
 import com.udes.model.il.conditions.Condition;
@@ -713,5 +718,126 @@ public class Synchronization extends BinaryASTD {
                 .replace(ILTranslator.USYMBOL_1, ExecSchemaParser.TYPE.toUpperCase())),
                 new Term("\""+ ExecSchemaParser.SYNCHRONIZATION +"\""));
     }
+    
+    
+    
+    @Override
+    public ArrayList<String> generatePOInitialisationFromASTD(String invariants, String hypotheses, ArrayList<Action> actInit, ArrayList<Action> actions, boolean isNotRedundant) {
+    	String newInv = Utils.formatConcatInvariant(invariants, getInvariant());
+    	actInit.addAll(getAstdInitialisation());
+    	actions.add(getAstdAction());
+    	ArrayList<String> po = new ArrayList<String>();
+    	ArrayList<Action> acts = actInit;
+    	po.add(Utils.generatePO(hypotheses, acts, getInvariant()));
+    	po.addAll(getLeft().generatePOInitialisationFromASTD(newInv, hypotheses, actInit, actions, isNotRedundant));
+    	po.addAll(getRight().generatePOInitialisationFromASTD(newInv, hypotheses, actInit, actions, isNotRedundant));
+    	return po;
+    }
+
+    @Override
+    public HashSet<ASTD> getInitialPosition() {
+    	HashSet<ASTD> temp = new HashSet<ASTD>();
+    	temp.add(this);
+    	temp.addAll(this.getLeft().getInitialPosition());
+    	temp.addAll(this.getRight().getInitialPosition());
+    	return temp;
+    }
+    
+    private SetTriplet fusionSync(SetTriplet left, SetTriplet right, boolean isInSync) {
+    	SetTriplet fusion = new SetTriplet();
+    	SetTriplet trleft = left.allTransitionTriplets();
+    	SetTriplet trright = right.allTransitionTriplets();
+
+    	Triplet a = left.nonTransitionTriplet();
+    	Triplet b = right.nonTransitionTriplet();
+    	
+    	if(isInSync) {
+        	Iterator<Triplet> itr1 = trright.getSet().iterator();
+        	while(itr1.hasNext()) {
+            	Iterator<Triplet> itl1 = trleft.getSet().iterator();
+        		Triplet y = new Triplet(itr1.next());
+        		while(itl1.hasNext()) {
+        			Triplet x = new Triplet(itl1.next());
+        			Triplet n = new Triplet(y);
+        			n.conc(x);
+        			fusion.add(n);
+        		}
+        	}
+        	Iterator<Triplet> itl2 = trleft.getSet().iterator();
+        	while(itl2.hasNext()) {
+            	Iterator<Triplet> itr2 = trright.getSet().iterator();
+        		Triplet x = new Triplet(itl2.next());
+        		while(itr2.hasNext()) {
+        			Triplet y = new Triplet(itr2.next());
+        			Triplet n = new Triplet(x);
+        			n.conc(y);
+        			fusion.add(n);
+        		}
+        	}
+    	}
+    	else {
+    		fusion.addAll(trleft);
+    		fusion.addAll(trright);
+    	}
+    
+    	
+    	a.conc(b);
+    	a.flattenAND();
+    	fusion.add(a);
+    	return fusion;
+    }
+    
+    @Override
+    public SetTriplet getAllTriplets(HashSet<ASTD> actualState, Event e) {
+    	
+    	SetTriplet allTripletsLeft = this.getLeft().getAllTriplets(actualState, e);
+    	SetTriplet allTripletsRight = this.getRight().getAllTriplets(actualState, e);
+    	
+    	SetTriplet allTriplets = this.fusionSync(allTripletsLeft, allTripletsRight, delta.contains(e.getName()));
+    	
+    	GuardActionCoupleSeq newSGAC = new GuardActionCoupleSeq();
+    	newSGAC.add(null, this.getAstdAction());
+    	HashSet<ASTD> newState =  new HashSet<ASTD>();
+    	newState.add(this);
+    	Triplet toExpand = new Triplet(newSGAC, false, newState);
+    	allTriplets.expand(toExpand);
+    	return allTriplets;
+    }
+    
+    @Override
+	public String generateInvariantOfState(HashSet<ASTD> state) {
+		String inv = null;
+		if(state.contains(this.getLeft()) && state.contains(this.getRight())) {
+			inv = Utils.formatConcatInvariant(inv, this.getLeft().generateInvariantOfState(state));
+			inv = Utils.formatConcatInvariant(inv, this.getRight().generateInvariantOfState(state));
+		}
+		return Utils.formatConcatInvariant(this.getInvariant(), inv);
+	}
+    
+    @Override
+    public boolean isFinalIn(HashSet<ASTD> actualState) {
+    	return this.getLeft().isFinalIn(actualState) && this.getRight().isFinalIn(actualState);
+    }
+
+
+    @Override
+	public Triplet ActInitStartTriplet() {
+		Triplet result = new Triplet(this.getGacInit(), false, new HashSet<ASTD>());
+		Triplet left = this.getLeft().ActInitEndTriplet();
+		left.conc(this.getRight().ActInitEndTriplet());
+		result.conc(left);
+		return result;
+	}
+    
+    @Override
+	public Triplet ActInitEndTriplet() {
+		HashSet<ASTD> a = new HashSet<ASTD>();
+		a.add(this);
+		Triplet result = new Triplet(this.getGacInit(), false, a);
+		Triplet left = this.getLeft().ActInitEndTriplet();
+		left.conc(this.getRight().ActInitEndTriplet());
+		result.conc(left);
+		return result;
+	}
 
 }

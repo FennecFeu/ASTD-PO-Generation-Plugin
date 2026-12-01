@@ -77,6 +77,20 @@ public class Triplet {
 		this.conc(new Triplet(a, triggeredTrans, t.getTargetStates()));
 	}
 	
+	/** Concatenate two triplets if the first one corresponds to a transition
+	 * else it just merges states
+	 * @param t the first triplet
+	 */
+	public void reverseAppend(Triplet t) {
+		Triplet n = new Triplet(t);
+		if(!triggeredTrans) {
+			n.setGuardActionSeq(new GuardActionCoupleSeq());
+		}
+		n.conc(new Triplet(this.getGuardActionSeq(), triggeredTrans, this.getTargetStates()));
+		this.guardActionSeq = n.guardActionSeq;
+		this.targetStates = n.targetStates;
+	}
+	
 	/**
 	 * Transform a triplet into another triplet.
 	 * The first element of the new triplet is a sequence with only two pairs.

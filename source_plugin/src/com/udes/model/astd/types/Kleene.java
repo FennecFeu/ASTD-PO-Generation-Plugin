@@ -2,6 +2,7 @@ package com.udes.model.astd.types;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
 import com.udes.model.astd.base.ASTD;
@@ -11,6 +12,9 @@ import com.udes.model.astd.items.Constant;
 import com.udes.model.astd.items.Event;
 import com.udes.model.astd.items.Variable;
 import com.udes.model.astd.tojson.ToJson;
+import com.udes.model.construct.GuardActionCoupleSeq;
+import com.udes.model.construct.SetTriplet;
+import com.udes.model.construct.Triplet;
 import com.udes.model.il.conditions.AndCondition;
 import com.udes.model.il.conditions.CallCondition;
 import com.udes.model.il.conditions.Condition;
@@ -530,13 +534,13 @@ public class Kleene extends UnaryASTD {
     	ArrayList<Action> acts = actInit;
     	//acts.addAll(actions);
     	po.add(Utils.generatePO(hypotheses, acts, getInvariant()));
-    	po.addAll(getBody().generatePOInitialisationFromASTD(newInv, hypotheses, actInit, actions, isNotRedundant));
-    	if (isNotRedundant) {
+    	//po.addAll(getBody().generatePOInitialisationFromASTD(newInv, hypotheses, actInit, actions, isNotRedundant));
+    	/*if (isNotRedundant) {
         	String test = Utils.formatConcatInvariant(newInv, getBody().getFinalInvariant());
         	//if (Utils.notEquivalent(hypotheses, test) || Utils.notSkipList(actInit)) {
             po.addAll(getBody().generatePOInitialisationFromASTD(newInv, test, Utils.skiplist(), actions, false));
         	//}
-    	}
+    	} */
     	return po;
     }
     
@@ -546,4 +550,72 @@ public class Kleene extends UnaryASTD {
     	answer.addAll(getBody().invalidBElements());
     	return answer;
     }
+    
+
+    @Override
+    public HashSet<ASTD> getInitialPosition() {
+    	HashSet<ASTD> temp = new HashSet<ASTD>();
+    	temp.add(this);
+    	return temp;
+    }
+    
+    //TODO
+    @Override
+    public SetTriplet getAllTriplets(HashSet<ASTD> actualState, Event e) {
+    	
+    	SetTriplet allTriplets = new SetTriplet();
+    	
+    	if(!actualState.contains(this.getBody())) {
+    		actualState.addAll(getInitialPosition());
+    		allTriplets = this.getBody().getAllTriplets(actualState, e);
+    		allTriplets.expandStart(this.ActInitStartTriplet());
+    	}
+    	else if(this.isFinalIn(actualState)) {
+    		SetTriplet temp = this.getBody().getAllTriplets(getInitialPosition(), e);
+    		temp.expandStart(this.ActInitStartTriplet());
+    		allTriplets = this.getBody().getAllTriplets(actualState, e);
+    		allTriplets = allTriplets.union(temp);
+    	}
+    	else {
+    		allTriplets = this.getBody().getAllTriplets(actualState, e);
+    	}
+    	
+    	GuardActionCoupleSeq newSGAC = new GuardActionCoupleSeq();
+    	newSGAC.add(null, this.getAstdAction());
+    	HashSet<ASTD> newState =  new HashSet<ASTD>();
+    	newState.add(this);
+    	Triplet toExpand = new Triplet(newSGAC, false, newState);
+    	allTriplets.expand(toExpand);
+    	return allTriplets;
+    }
+    
+    @Override
+	public String generateInvariantOfState(HashSet<ASTD> state) {
+		String inv = null;
+		if(state.contains(this.getBody())) {
+			inv = Utils.formatConcatInvariant(inv, this.getBody().generateInvariantOfState(state));
+		}
+		return Utils.formatConcatInvariant(this.getInvariant(), inv);
+	}
+    
+    @Override
+    public boolean isFinalIn(HashSet<ASTD> actualState) {
+    	return (!actualState.contains(this.getBody())) || this.getBody().isFinalIn(actualState);
+    }
+
+    @Override
+	public Triplet ActInitStartTriplet() {
+		Triplet result = new Triplet(this.getGacInit(), false, new HashSet<ASTD>());
+		result.conc(this.getBody().ActInitEndTriplet());
+		return result;
+	}
+    
+    @Override
+	public Triplet ActInitEndTriplet() {
+		HashSet<ASTD> a = new HashSet<ASTD>();
+		a.add(this);
+		Triplet result = new Triplet(this.getGacInit(), false, a);
+		result.conc(this.getBody().ActInitEndTriplet());
+		return result;
+	}
 }

@@ -45,6 +45,17 @@ public class SetTriplet {
 		}
 	}
 	
+	/*
+	 * Append t to all triplet in the set of triplets at the start of the sequence.
+	 */
+	public void expandStart(Triplet t) {
+		Iterator<Triplet> it = set.iterator();
+		while(it.hasNext()) {
+			Triplet n = new Triplet(t);
+			it.next().reverseAppend(n);
+		}
+	}
+	
 	public void expandGuard(String guard) {
 		Iterator<Triplet> it = set.iterator();
 		while(it.hasNext()) {
@@ -93,6 +104,16 @@ public class SetTriplet {
 			}
 		}
 		return null;
+	}
+	
+	public SetTriplet union(SetTriplet s) {
+		SetTriplet k = this.allTransitionTriplets();
+		k.addAll(s.allTransitionTriplets());
+		Triplet q = this.nonTransitionTriplet();
+		q.conc(s.nonTransitionTriplet());
+		q.flattenAND();
+		k.add(q);
+		return k;
 	}
 	
 	@Override

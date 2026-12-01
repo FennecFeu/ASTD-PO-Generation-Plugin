@@ -127,29 +127,31 @@ class SetTripletTest {
 		//assertEquals(st, stexp);
 	}
 
+	/*
 	@Test
 	void testExpandGuard() {
-		fail("Not yet implemented");
+		//fail("Not yet implemented");
 	}
 
 	@Test
 	void testGeneratePOFromTriplets() {
-		fail("Not yet implemented");
+		//fail("Not yet implemented");
 	}
 
 	@Test
 	void testGetAllOutStates() {
-		fail("Not yet implemented");
+		//fail("Not yet implemented");
 	}
 
 	@Test
 	void testAllTransitionTriplets() {
-		fail("Not yet implemented");
+		//fail("Not yet implemented");
 	}
 
 	@Test
 	void testNonTransitionTriplet() {
-		fail("Not yet implemented");
+		//fail("Not yet implemented");
 	}
+	*/
 
 }

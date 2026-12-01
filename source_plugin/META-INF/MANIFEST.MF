@@ -1,7 +1,7 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: com.udes.astdcontextpogenerationflow
-Bundle-SymbolicName: com.udes.astdcontextpogenerationflow;singleton:=true
+Bundle-Name: com.udes.astdcontextpogenerationsync
+Bundle-SymbolicName: com.udes.astdcontextpogenerationsync;singleton:=true
 Bundle-Version: 1.0.0
 Require-Bundle: org.rodinp.core;bundle-version="1.9.0",
  org.eventb.core;bundle-version="3.6.0",
